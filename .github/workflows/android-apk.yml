@@ -31,9 +31,14 @@ jobs:
           npm ci || npm install
           npm run build
 
-      - name: Sync Capacitor Android
+      - name: Initialize Capacitor Android if missing
         run: |
-          npx cap sync android || true
+          if [ ! -d "android" ]; then
+            npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+            npx cap init humanoit com.eddiesakava.humanoit --web-dir=dist || true
+            npx cap add android
+          fi
+          npx cap sync android
 
       - name: Build debug APK
         working-directory: android
@@ -44,11 +49,3 @@ jobs:
         with:
           name: humanoit-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Publish to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest-apk
-          name: Humanoit Android APK (Debug)
-          files: android/app/build/outputs/apk/debug/app-debug.apk
-          make_latest: true
